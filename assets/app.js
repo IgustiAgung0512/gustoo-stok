@@ -16,9 +16,22 @@
     var d = new Date(iso); if (isNaN(d)) return iso;
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   }
-  function toast(msg) {
-    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  function toast(msg, opsi) {
+    var t = $('#toast');
+    clearTimeout(toast._t);
+    var aksi = opsi && opsi.aksi;
+    t.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' +
+      (aksi ? '<button class="toast-btn" id="toast-aksi" type="button">' + esc(aksi) + '</button>' : '');
+    t.classList.toggle('punya-aksi', !!aksi);
+    t.classList.add('show');
+    if (aksi) {
+      var b = $('#toast-aksi');
+      if (b) b.onclick = function () {
+        clearTimeout(toast._t); t.classList.remove('show');
+        if (opsi.onAksi) opsi.onAksi();
+      };
+    }
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, (opsi && opsi.ms) || 2200);
   }
 
   /* ---------- data ---------- */
@@ -704,9 +717,21 @@
     var items = Object.keys(state.cart).filter(function (id) { return state.cart[id] > 0; })
       .map(function (id) { return { menu_id: id, qty: state.cart[id] }; });
     if (!items.length) return;
-    state.data.transaksi.push({ id: uid(), waktu: new Date().toISOString(), items: items });
+    var trx = { id: uid(), waktu: new Date().toISOString(), items: items };
+    state.data.transaksi.push(trx);
     save(); state.cart = {}; render();
-    toast('Penjualan disimpan · stok dipotong');
+    toast('Pesanan tersimpan', {
+      aksi: 'Batalkan', ms: 5000,
+      onAksi: function () { hapusTransaksi(trx.id, true); }
+    });
+  }
+
+  function hapusTransaksi(id, dariBatal) {
+    var ada = state.data.transaksi.some(function (x) { return x.id === id; });
+    if (!ada) return;
+    state.data.transaksi = state.data.transaksi.filter(function (x) { return x.id !== id; });
+    save(); render();
+    toast(dariBatal ? 'Pesanan dibatalkan · stok kembali' : 'Transaksi dihapus, stok kembali');
   }
 
   /* ---------- events ---------- */
@@ -732,8 +757,7 @@
       if (t.dataset.bahan) { sheetBahan(t.dataset.bahan); return; }
       if (t.dataset.resep) { sheetResep(t.dataset.resep); return; }
       if (t.dataset.hapus) {
-        state.data.transaksi = state.data.transaksi.filter(function (x) { return x.id !== t.dataset.hapus; });
-        save(); render(); toast('Transaksi dihapus, stok kembali');
+        hapusTransaksi(t.dataset.hapus);
       }
     });
     $('#view').addEventListener('change', function (e) {
