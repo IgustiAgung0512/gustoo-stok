@@ -39,12 +39,37 @@
     var d = JSON.parse(JSON.stringify(window.GUSTOO_DATA));
     return { bahan: d.bahan, menu: d.menu, resep: d.resep, alias: d.alias, transaksi: d.transaksi || [], pembelian: d.pembelian || [], meta: { dibuat: new Date().toISOString() } };
   }
+  var SEED_VER = 2;
   function load() {
     try {
       var raw = localStorage.getItem(LS);
-      if (raw) { var d = JSON.parse(raw); if (d && d.bahan && d.bahan.length) return d; }
+      if (raw) { var d = JSON.parse(raw); if (d && d.bahan && d.bahan.length) return migrasi(d); }
     } catch (e) { }
     var s = seed(); save(s); return s;
+  }
+  /* tambah bahan baru dari data awal + isi stok awal yang masih kosong.
+     Tidak menimpa stok awal yang sudah diisi, tidak menyentuh resep/transaksi. */
+  function migrasi(d) {
+    var versi = (d.meta && d.meta.seed) || 1;
+    if (versi >= SEED_VER) return d;
+    var asal = window.GUSTOO_DATA.bahan || [];
+    var ada = {};
+    d.bahan.forEach(function (b) { ada[b.id] = true; });
+    var baru = 0;
+    asal.forEach(function (sb) {
+      if (!ada[sb.id]) { d.bahan.push(JSON.parse(JSON.stringify(sb))); baru++; }
+    });
+    var peta = {};
+    asal.forEach(function (sb) { if (sb.stok_awal != null) peta[sb.id] = sb.stok_awal; });
+    var terisi = 0;
+    d.bahan.forEach(function (b) {
+      if ((b.stok_awal == null || b.stok_awal === '') && peta[b.id] != null) { b.stok_awal = peta[b.id]; terisi++; }
+    });
+    d.meta = d.meta || {};
+    d.meta.seed = SEED_VER;
+    save(d);
+    if (baru || terisi) setTimeout(function () { toast('Data awal diperbarui: ' + baru + ' bahan baru, ' + terisi + ' stok awal terisi'); }, 800);
+    return d;
   }
   function save(d) { try { localStorage.setItem(LS, JSON.stringify(d || state.data)); } catch (e) { toast('Penyimpanan penuh'); } }
 
