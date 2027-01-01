@@ -246,7 +246,8 @@
   var SHEET_OPEN = false, abaikanPop = false, popTimer = null;
   function openSheet(html) {
     var w = $('#sheet');
-    w.innerHTML = '<div class="sheet">' +
+    w.innerHTML = '<div class="sheet-bg" id="sheet-bg"></div>' +
+      '<div class="sheet">' +
       '<div class="sheet-head"><div class="grab"></div>' +
       '<button class="sheet-x" id="sheet-x" type="button" aria-label="Tutup panel">\u2715</button></div>' +
       '<div class="sheet-body">' + html + '</div></div>';
