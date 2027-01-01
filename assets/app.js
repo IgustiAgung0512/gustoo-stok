@@ -243,13 +243,41 @@
   }
 
   /* ---------- sheets ---------- */
+  var SHEET_OPEN = false, abaikanPop = false, popTimer = null;
   function openSheet(html) {
     var w = $('#sheet');
-    w.innerHTML = '<div class="sheet"><div class="grab"></div>' + html + '</div>';
+    w.innerHTML = '<div class="sheet">' +
+      '<div class="sheet-head"><div class="grab"></div>' +
+      '<button class="sheet-x" id="sheet-x" type="button" aria-label="Tutup panel">\u2715</button></div>' +
+      '<div class="sheet-body">' + html + '</div></div>';
     w.classList.add('show');
-    $('#sheet-bg').onclick = closeSheet;
+    $('#sheet-bg').onclick = function () { closeSheet(); };
+    var x = $('#sheet-x');
+    if (x) x.onclick = function () { closeSheet(); };
+    if (!SHEET_OPEN) {
+      try { history.pushState({ sheet: 1 }, '', location.hash || '#jual'); } catch (e) { }
+    }
+    SHEET_OPEN = true;
   }
-  function closeSheet() { $('#sheet').classList.remove('show'); $('#sheet').innerHTML = ''; }
+  function closeSheet(dariBack) {
+    var sudahTerbuka = SHEET_OPEN;
+    SHEET_OPEN = false;
+    var w = $('#sheet');
+    w.classList.remove('show');
+    w.innerHTML = '';
+    if (!dariBack && sudahTerbuka && history.state && history.state.sheet) {
+      abaikanPop = true;
+      clearTimeout(popTimer);
+      popTimer = setTimeout(function () { abaikanPop = false; }, 1500);
+      try { history.back(); } catch (e) { abaikanPop = false; }
+    }
+  }
+  function kembaliDariImpor() {
+    IMP = null;
+    state.tab = 'laporan';
+    render();
+    try { history.replaceState(null, '', '#laporan'); } catch (e) { }
+  }
 
   function sheetBahan(id) {
     var b = bahanById(id), s = stokAkhir(b), st = statusOf(b);
@@ -620,6 +648,7 @@
       baris: baris.length, hasil: hasil
     };
     state.tab = 'impor';
+    try { history.pushState({ impor: 1 }, '', '#impor'); } catch (e) { }
     render();
   }
 
@@ -767,7 +796,7 @@
     });
     $('#view').addEventListener('click', function (e) {
       if (e.target.closest('#btn-impor')) { $('#file-impor').click(); return; }
-      if (e.target.closest('#imp-back')) { IMP = null; state.tab = 'laporan'; render(); return; }
+      if (e.target.closest('#imp-back')) { kembaliDariImpor(); return; }
       if (e.target.closest('#imp-terapkan')) { terapkanImpor(); return; }
     });
     $('#cart-save').onclick = simpanJual;
@@ -783,9 +812,14 @@
   function boot() {
     state.data = load();
     var h = (location.hash || '').replace('#', '');
-    if (TITLES[h]) state.tab = h;
+    if (TITLES[h] && h !== 'impor') state.tab = h;
     bind();
     render();
+    window.addEventListener('popstate', function () {
+      if (abaikanPop) { abaikanPop = false; clearTimeout(popTimer); return; }
+      if (SHEET_OPEN) { closeSheet(true); return; }
+      if (state.tab === 'impor') { kembaliDariImpor(); return; }
+    });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('sw.js').catch(function () { });
