@@ -10,8 +10,20 @@ bisa **Tambah ke layar utama**, jalan tanpa internet, dan gratis (GitHub Pages).
 | Stok | Stok berjalan per bahan (awal + masuk − terpakai), status Aman / Menipis / Habis, isi stok awal (opname), catat belanja. |
 | Resep | HPP dan margin per menu, lihat dan ubah bahan per porsi. |
 | Laporan | Nilai stok, bahan terpakai, stok kritis, pemakaian terbesar, transaksi terakhir. |
+| Impor | (dari tab Laporan) unggah laporan **Penjualan Produk** Majoo (Excel/CSV/PDF), cek konfirmasi, lalu terapkan ke stok sekaligus. |
 
 Data awal: **35 bahan, 67 menu, 156 baris resep** — sama dengan Google Sheet dan aplikasi web Gustoo.
+
+## Impor penjualan dari Majoo
+Di tab **Laporan** ada kartu *Impor penjualan dari Majoo*:
+1. Pilih file **Laporan Penjualan Produk** (Excel, CSV, atau PDF hasil print).
+2. Muncul layar konfirmasi: menu yang cocok, menu yang belum punya resep (tidak dipotong), dan nama yang tidak dikenali (bisa dipetakan manual lewat dropdown).
+3. Tekan **Terapkan ke stok** — baru setelah itu stok berkurang, tercatat sebagai satu transaksi impor bertanggal periode, dan bisa dihapus di tab Laporan.
+4. Kalau periode yang sama diimpor dua kali, aplikasi menawarkan **ganti** data lama, bukan menumpuk.
+
+Nama produk Majoo dicocokkan longgar: huruf besar/kecil diabaikan, teks setelah "/" atau "+" dibuang, dan alias yang sudah ada ikut dipakai (mis. "Cafe Latte/Flat White" → LATTE).
+
+Membaca Excel/PDF butuh internet saat pertama kali (pustaka diambil dari CDN lalu di-cache). CSV bisa dibaca sepenuhnya offline.
 
 ## Pasang di HP
 1. Buka link aplikasinya di Chrome (Android) atau Safari (iPhone).
