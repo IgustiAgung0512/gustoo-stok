@@ -36,9 +36,16 @@ Tahap 1 ini menyimpan data **di HP** (localStorage), bukan di server:
 - Data hanya ada di HP yang dipakai. Kalau ganti HP atau hapus data browser, datanya hilang —
   karena itu ada **Ekspor data (JSON)** di ⚙️ untuk cadangan.
 
-Tahap 2 (opsional): sambung ke Google Sheet lewat Apps Script supaya data ikut Sheet.
-Kodenya ada di `apps-script/Code.gs` + langkah pasangnya di dalam file itu.
-Selama URL Web App belum diisi, aplikasi tetap jalan mode lokal.
+## Tahap 2 (nanti) — sambung ke Google Sheet
+Dikerjakan **Agung sendiri** (butuh login Google pemilik Sheet), sekali saja sekitar 3 menit:
+1. Buka Sheet **Gustoo Coffee - Sistem Inventori Stok** (9 tab: Bahan, Menu, Resep, Transaksi, Pembelian, dst).
+2. Menu **Extensions → Apps Script**.
+3. Hapus isi `Code.gs` di editor, tempel seluruh isi `apps-script/Code.gs` dari repo ini, lalu simpan.
+4. **Deploy → New deployment → Web app** — Execute as: **Me**, Who has access: **Anyone**.
+5. Salin URL Web App (`https://script.google.com/macros/s/.../exec`).
+6. Buka aplikasi di HP → ikon ⚙️ → tempel URL itu → **Simpan URL**.
+
+Selama URL Web App belum diisi, aplikasi tetap jalan penuh dalam mode lokal (data di HP).
 
 ## Struktur
 ```
