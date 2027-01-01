@@ -315,6 +315,626 @@ window.GUSTOO_DATA = {
    "harga_beli": 295000,
    "isi": 1000,
    "stok_awal": null
+  },
+  {
+   "id": "b36",
+   "nama": "TOMAT",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b37",
+   "nama": "SELADA KRITING",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b38",
+   "nama": "BAWANG BOMBAY",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b39",
+   "nama": "SEREH",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 300,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b40",
+   "nama": "PARSLEY",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 400,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b41",
+   "nama": "CORIANDER",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b42",
+   "nama": "KOL",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b43",
+   "nama": "PISANG",
+   "satuan": "sisir",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 3,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b44",
+   "nama": "APPLE MALANG",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b45",
+   "nama": "EDAMAME",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b46",
+   "nama": "DAUN MINT",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 500,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b47",
+   "nama": "CABAI RAWIT MERAH",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 800,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b48",
+   "nama": "TARAGOON",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 400,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b49",
+   "nama": "BAWANG MERAH",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 600,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b50",
+   "nama": "ICE BERG",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b51",
+   "nama": "DAUN JERUK",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 250,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b52",
+   "nama": "JERUK LIMAU",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b53",
+   "nama": "LEMON HIJAU",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 200,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b54",
+   "nama": "THYME LEAF",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 300,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b55",
+   "nama": "BUN BURGER",
+   "satuan": "pcs",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 54,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b56",
+   "nama": "CHEDDAR",
+   "satuan": "balok",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 9,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b57",
+   "nama": "MOZARELLA",
+   "satuan": "balok",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b58",
+   "nama": "TORTILLA",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 6,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b59",
+   "nama": "SPRING ROLL",
+   "satuan": "pcs",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b60",
+   "nama": "FF (FRENCH FRIES)",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b61",
+   "nama": "CHICKEN FILET",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b62",
+   "nama": "SMOKE CHICKEN",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 4,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b63",
+   "nama": "CHICKEN WINGS",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b64",
+   "nama": "MINCH CHICKEN",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b65",
+   "nama": "NACHOS",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 3,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b66",
+   "nama": "TEPUNG MAYZENA",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b67",
+   "nama": "TEPUNG TERIGU",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b68",
+   "nama": "TEPUNG BERAS",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b69",
+   "nama": "SAOS SAMBAL ABC",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b70",
+   "nama": "TOMAT KETCHUP ABC",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 3,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b71",
+   "nama": "MAYONAISE",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 500,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b72",
+   "nama": "SOUR CREAM",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b73",
+   "nama": "SAOS BANGKOK",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b74",
+   "nama": "SALAD OIL",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2.5,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b75",
+   "nama": "MINYAK GORENG SOVIA",
+   "satuan": "L",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 18,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b76",
+   "nama": "BREAD CRUMB",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b77",
+   "nama": "CHILI FLAKE",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 500,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b78",
+   "nama": "OREGANO FLAKE",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 300,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b79",
+   "nama": "PARSLEY FLAKE",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 800,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b80",
+   "nama": "GARLIC POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 200,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b81",
+   "nama": "ONION POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b82",
+   "nama": "PAPRIKA POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 400,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b83",
+   "nama": "CINNAMON POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 350,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b84",
+   "nama": "BAKING POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 450,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b85",
+   "nama": "VANILLA POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b86",
+   "nama": "ICING SUGAR",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b87",
+   "nama": "GULA PASIR",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 400,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b88",
+   "nama": "GARAM DOLPHIN",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 800,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b89",
+   "nama": "KENOR CHICKEN POWDER",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 200,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b90",
+   "nama": "TOMATO CAN",
+   "satuan": "kaleng",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b91",
+   "nama": "TOMATO PASTE",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 300,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b92",
+   "nama": "JINTEN",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 80,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b93",
+   "nama": "CENGKEH",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 200,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b94",
+   "nama": "BUMBU RENDANG",
+   "satuan": "pack",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 0,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b95",
+   "nama": "SAOS TERIYAKI",
+   "satuan": "L",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 1,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b96",
+   "nama": "KAYU MANIS",
+   "satuan": "g",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 180,
+   "kategori": "KITCHEN"
+  },
+  {
+   "id": "b97",
+   "nama": "BLUEBAND",
+   "satuan": "kg",
+   "stok_min": 0,
+   "harga_beli": 0,
+   "isi": 1,
+   "stok_awal": 2,
+   "kategori": "KITCHEN"
   }
  ],
  "menu": [
