@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#6B4226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gustoo Stok">
+<meta name="description" content="Sistem inventori stok Gustoo Coffee - versi HP">
+<title>Gustoo Stok</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-mark">☕</div>
+      <div class="brand-txt">
+        <div class="brand-name">GUSTOO</div>
+        <div class="brand-sub" id="page-sub">Catat penjualan</div>
+      </div>
+    </div>
+    <button class="gear" id="gear" aria-label="Setelan">⚙️</button>
+  </div>
+  <div class="top-note">
+    <span class="pill"><span class="dot"></span> Tersimpan di HP</span>
+    <span class="pill" id="pill-info">35 bahan · 67 menu</span>
+  </div>
+</header>
+
+<main>
+  <div id="view" class="view"></div>
+</main>
+
+<div class="cartbar" id="cartbar">
+  <button class="gear" id="cart-clear" style="width:40px;height:40px;background:rgba(255,255,255,.18)" aria-label="Kosongkan">✕</button>
+  <div class="grow">
+    <div class="t1" id="cart-n">0 item</div>
+    <div class="t2" id="cart-t">Rp0</div>
+  </div>
+  <button class="btn-save" id="cart-save">Simpan</button>
+</div>
+
+<nav class="tabbar">
+  <div class="tabbar-in">
+    <button class="tab on" data-tab="jual"><span class="ic">🧾</span>Kasir</button>
+    <button class="tab" data-tab="stok"><span class="ic">📦</span>Stok</button>
+    <button class="tab" data-tab="resep"><span class="ic">📋</span>Resep</button>
+    <button class="tab" data-tab="laporan"><span class="ic">📊</span>Laporan</button>
+  </div>
+</nav>
+
+<div class="sheet-wrap" id="sheet">
+  <div class="sheet-bg" id="sheet-bg"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
