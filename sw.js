@@ -1,4 +1,4 @@
-var CACHE = 'gustoo-hp-v3';
+var CACHE = 'gustoo-hp-v4';
 var ASSETS = [
   './', './index.html', './assets/app.css', './assets/app.js', './assets/data.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
