@@ -155,7 +155,12 @@
       .filter(function (x) { return x.q > 0; }).sort(function (a, b2) { return b2.q - a.q; }).slice(0, 6);
     var trx = state.data.transaksi.slice().reverse().slice(0, 8);
 
-    var html = '<div class="kpi">' +
+    var html = '<div class="card" style="background:linear-gradient(150deg,#FFF3E7,#FFE9D6)">' +
+      '<div class="row"><div class="grow"><div style="font-weight:800;font-size:15.5px">Impor penjualan dari Majoo</div>' +
+      '<div class="small muted" style="margin-top:2px">Laporan Penjualan Produk (Excel, CSV, atau PDF) → stok langsung terpotong.</div></div></div>' +
+      '<button class="btn btn-primary" id="btn-impor" style="margin-top:12px">Pilih file laporan</button>' +
+      '<input type="file" id="file-impor" accept=".csv,.xlsx,.xls,.pdf" hidden></div>' +
+      '<div class="kpi">' +
       '<div class="card"><div class="label">Nilai stok</div><div class="val">' + rp(nilai) + '</div></div>' +
       '<div class="card"><div class="label">Bahan terpakai</div><div class="val sm">' + rp(terpakaiRp) + '</div></div>' +
       '<div class="card"><div class="label">Stok kritis</div><div class="val">' + kritis.length + '</div></div>' +
@@ -185,8 +190,9 @@
     html += trx.length ? '<div class="list">' + trx.map(function (t) {
       var n = t.items.reduce(function (s, i) { return s + i.qty; }, 0);
       var total = t.items.reduce(function (s, i) { var m = menuById(i.menu_id); return s + (m ? m.harga * i.qty : 0); }, 0);
-      return '<div class="item"><div class="grow"><div class="nm">' + n + ' item</div>' +
-        '<div class="meta">' + fmtTgl(t.waktu) + '</div></div>' +
+      return '<div class="item"><div class="grow"><div class="nm">' + n + ' item' +
+        (t.sumber === 'impor' ? ' <span class="badge aman" style="font-size:10.5px">impor</span>' : '') + '</div>' +
+        '<div class="meta">' + (t.sumber === 'impor' ? esc(t.periode) : fmtTgl(t.waktu)) + '</div></div>' +
         '<div class="right"><div style="font-weight:800" class="num">' + rp(total) + '</div>' +
         '<button class="tiny muted" data-hapus="' + t.id + '">hapus</button></div></div>';
     }).join('') + '</div>' : '<div class="card"><div class="small muted">Belum ada penjualan tercatat.</div></div>';
@@ -194,7 +200,7 @@
   }
 
   /* ---------- render ---------- */
-  var TITLES = { jual: ['Kasir', 'Catat penjualan'], stok: ['Stok', 'Stok berjalan'], resep: ['Menu & Resep', 'HPP per menu'], laporan: ['Laporan', 'Ringkasan hari ini'] };
+  var TITLES = { jual: ['Kasir', 'Catat penjualan'], stok: ['Stok', 'Stok berjalan'], resep: ['Menu & Resep', 'HPP per menu'], laporan: ['Laporan', 'Ringkasan hari ini'], impor: ['Impor penjualan', 'Konfirmasi hasil baca file'] };
   function render() {
     var tab = state.tab;
     $('#page-sub').textContent = (TITLES[tab] || ['', ''])[1];
@@ -203,6 +209,7 @@
     if (tab === 'jual') v.innerHTML = viewJual();
     else if (tab === 'stok') v.innerHTML = viewStok();
     else if (tab === 'resep') v.innerHTML = viewResep();
+    else if (tab === 'impor') v.innerHTML = viewImpor();
     else v.innerHTML = viewLaporan();
     void v.offsetWidth;
     v.classList.add('stagger');
@@ -336,6 +343,362 @@
     };
   }
 
+  /* ---------- impor laporan penjualan produk Majoo ---------- */
+  var IMP = null;
+
+  function normProduk(s) {
+    return String(s || '').toLowerCase()
+      .split('/')[0].split('+')[0]
+      .replace(/[^a-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function tokenSkor(a, b) {
+    var ta = a.split(' ').filter(Boolean), tb = b.split(' ').filter(Boolean);
+    if (!ta.length || !tb.length) return 0;
+    var sama = ta.filter(function (t) { return tb.indexOf(t) >= 0; }).length;
+    return sama / Math.max(ta.length, tb.length);
+  }
+  function cariMenu(nama, sku) {
+    var n = normProduk(nama);
+    var hit = state.data.menu.filter(function (m) { return normProduk(m.nama) === n; })[0];
+    if (hit) return { menu: hit, cara: 'nama' };
+    var al = (state.data.alias || []).filter(function (a) { return normProduk(a.alias) === n; })[0];
+    if (al) { var m2 = menuById(al.menu_id); if (m2) return { menu: m2, cara: 'alias' }; }
+    if (sku) {
+      var s2 = normProduk(sku);
+      var m3 = state.data.menu.filter(function (m) { return normProduk(m.nama) === s2; })[0];
+      if (m3) return { menu: m3, cara: 'sku' };
+    }
+    var best = null, bestSkor = 0;
+    state.data.menu.forEach(function (m) {
+      var sk = tokenSkor(n, normProduk(m.nama));
+      if (sk > bestSkor) { bestSkor = sk; best = m; }
+    });
+    if (best && bestSkor >= 0.75) return { menu: best, cara: 'mirip' };
+    return { menu: null, cara: 'tidak' };
+  }
+
+  var LABEL_PRODUK = ['produk', 'nama produk', 'nama menu', 'menu', 'item'];
+  var LABEL_QTY = ['jumlah terjual', 'qty', 'quantity', 'jumlah', 'terjual'];
+  function deteksiHeader(rows) {
+    var best = -1, skor = 0;
+    for (var i = 0; i < Math.min(rows.length, 40); i++) {
+      var sel = (rows[i] || []).map(function (c) { return String(c == null ? '' : c).toLowerCase().trim(); });
+      var k = 0;
+      if (sel.some(function (t) { return LABEL_PRODUK.indexOf(t) >= 0; })) k++;
+      if (sel.some(function (t) { return LABEL_QTY.indexOf(t) >= 0; })) k++;
+      if (sel.some(function (t) { return t === 'sku' || t.indexOf('kode') >= 0; })) k++;
+      if (k > skor) { skor = k; best = i; }
+    }
+    return best;
+  }
+  function petakanKolom(header) {
+    var map = { produk: -1, sku: -1, qty: -1, kategori: -1 };
+    (header || []).forEach(function (h, i) {
+      var t = String(h == null ? '' : h).toLowerCase().trim();
+      if (map.produk < 0 && LABEL_PRODUK.indexOf(t) >= 0) map.produk = i;
+      if (map.qty < 0 && LABEL_QTY.indexOf(t) >= 0) map.qty = i;
+      if (map.sku < 0 && (t === 'sku' || t.indexOf('kode produk') >= 0)) map.sku = i;
+      if (map.kategori < 0 && t === 'kategori') map.kategori = i;
+    });
+    return map;
+  }
+  function parseCSV(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    var first = text.split(/\r?\n/)[0] || '';
+    var delim = ',';
+    [[';', (first.match(/;/g) || []).length], ['\t', (first.match(/\t/g) || []).length], [',', (first.match(/,/g) || []).length]]
+      .forEach(function (p) { if (p[1] > (first.split(delim).length - 1)) delim = p[0]; });
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+        else if (c === '"') q = false;
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === delim) { row.push(cur); cur = ''; }
+      else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (c !== '\r') cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+  function angka(v) {
+    var t = String(v == null ? '' : v).replace(/[^0-9.,-]/g, '');
+    if (!t) return 0;
+    if (/,\d{1,2}$/.test(t) && t.indexOf('.') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else t = t.replace(/,/g, '');
+    var n = parseFloat(t);
+    return isNaN(n) ? 0 : n;
+  }
+
+  /* PDF: susun tabel dari koordinat kata, kolom ditentukan dari baris header */
+  function pdfKeBaris(halaman) {
+    var hasil = [];
+    halaman.forEach(function (hal) {
+      var kata = hal.kata.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+      var klaster = [];
+      kata.forEach(function (w) {
+        var akhir = klaster[klaster.length - 1];
+        if (akhir && Math.abs(w.y - akhir.y0) <= 10) akhir.kata.push(w);
+        else klaster.push({ y0: w.y, kata: [w] });
+      });
+      var barisKata = klaster.map(function (k) { return k.kata.sort(function (a, b) { return a.x - b.x; }); });
+      /* cari baris header */
+      var idxHeader = -1, batas = null;
+      barisKata.forEach(function (ws, i) {
+        var teks = ws.map(function (w) { return w.teks.toLowerCase(); });
+        var hit = 0;
+        if (teks.some(function (t) { return LABEL_PRODUK.indexOf(t) >= 0; })) hit++;
+        if (teks.some(function (t) { return t === 'jumlah' || t === 'terjual' || LABEL_QTY.indexOf(t) >= 0; })) hit++;
+        if (hit >= 2 && idxHeader < 0) { idxHeader = i; }
+      });
+      if (idxHeader >= 0) {
+        batas = [];
+        barisKata[idxHeader].forEach(function (w) {
+          var t = w.teks.toLowerCase();
+          if (LABEL_PRODUK.indexOf(t) >= 0 || t === 'sku' || t === 'kategori' || t === 'jumlah' || t === 'terjual' || LABEL_QTY.indexOf(t) >= 0) {
+            batas.push({ x: w.x, label: t });
+          }
+        });
+        batas.sort(function (a, b) { return a.x - b.x; });
+      }
+      barisKata.forEach(function (ws, i) {
+        if (i <= idxHeader) return;
+        var row;
+        if (batas && batas.length) {
+          row = {};
+          ws.forEach(function (w) {
+            var kol = batas[0];
+            batas.forEach(function (b) { if (w.x >= b.x - 3) kol = b; });
+            row[kol.label] = (row[kol.label] ? row[kol.label] + ' ' : '') + w.teks;
+          });
+          hasil.push(row);
+        } else {
+          hasil.push({ teks: ws.map(function (w) { return w.teks; }).join(' ') });
+        }
+      });
+    });
+    return hasil;
+  }
+
+  function susunBarisProduk(rows, header, map) {
+    var out = [];
+    (rows || []).forEach(function (r) {
+      if (!r) return;
+      var nama = map.produk >= 0 ? String(r[map.produk] == null ? '' : r[map.produk]).trim() : '';
+      var qty = map.qty >= 0 ? angka(r[map.qty]) : 0;
+      if (!nama || !qty) return;
+      out.push({
+        nama: nama,
+        sku: map.sku >= 0 ? String(r[map.sku] == null ? '' : r[map.sku]).trim() : '',
+        kategori: map.kategori >= 0 ? String(r[map.kategori] == null ? '' : r[map.kategori]).trim() : '',
+        qty: qty
+      });
+    });
+    return out;
+  }
+
+  function susunBarisProdukPDF(objek) {
+    var out = [];
+    (objek || []).forEach(function (o) {
+      var keys = Object.keys(o);
+      if (!keys.length) return;
+      var namaKey = keys.filter(function (k) { return LABEL_PRODUK.indexOf(k) >= 0; })[0];
+      var qtyKey = keys.filter(function (k) { return k === 'jumlah' || k === 'terjual' || LABEL_QTY.indexOf(k) >= 0; })[0];
+      var skuKey = keys.filter(function (k) { return k === 'sku'; })[0];
+      if (!namaKey) return;
+      var nama = String(o[namaKey] || '').trim();
+      if (!nama) return;
+      /* kolom qty bisa "menelan" kolom di kanannya, jadi ambil angka pertama saja */
+      var mQty = String(qtyKey ? (o[qtyKey] || '') : '').match(/[0-9][0-9.,]*/);
+      var qty = mQty ? angka(mQty[0]) : 0;
+      if (!qty) {
+        /* baris lanjutan nama produk yang terpotong: tempel ke baris sebelumnya */
+        if (out.length) out[out.length - 1].nama += ' ' + nama;
+        return;
+      }
+      var sku = skuKey ? (String(o[skuKey] || '').match(/\S+/) || [''])[0] : '';
+      out.push({ nama: nama, sku: sku, kategori: '', qty: qty });
+    });
+    return out;
+  }
+
+  function tebakPeriode(teks) {
+    var m = String(teks || '').match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);
+    if (!m) return '';
+    var bulan = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+    var i = bulan.indexOf(m[2].toLowerCase());
+    if (i < 0) return '';
+    return m[3] + '-' + String(i + 1).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+  }
+
+  async function bacaFileImpor(file) {
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    var baris = [], periode = '';
+    try {
+      if (ext === 'csv' || ext === 'txt') {
+        var teks = await file.text();
+        var rows = parseCSV(teks);
+        var hi = deteksiHeader(rows);
+        if (hi < 0) throw new Error('Header tabel tidak ketemu. Pastikan ini laporan Penjualan Produk Majoo.');
+        baris = susunBarisProduk(rows.slice(hi + 1), rows[hi], petakanKolom(rows[hi]));
+        periode = tebakPeriode(teks);
+      } else if (ext === 'xlsx' || ext === 'xls') {
+        toast('Membaca Excel...');
+        var XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+        var wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var rows2 = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' })
+          .filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+        var hi2 = deteksiHeader(rows2);
+        if (hi2 < 0) throw new Error('Header tabel tidak ketemu di file Excel ini.');
+        baris = susunBarisProduk(rows2.slice(hi2 + 1), rows2[hi2], petakanKolom(rows2[hi2]));
+        periode = tebakPeriode(rows2.slice(0, hi2).map(function (r) { return r.join(' '); }).join(' '));
+      } else if (ext === 'pdf') {
+        toast('Membaca PDF...');
+        var lib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs');
+        lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
+        var dok = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+        var halaman = [], teksSemua = '';
+        for (var i = 1; i <= dok.numPages; i++) {
+          var hal = await dok.getPage(i);
+          var isi = await hal.getTextContent();
+          var v = hal.view, tinggi = v[3] - v[1], kata = [];
+          isi.items.forEach(function (it) {
+            var t = String(it.str == null ? '' : it.str).trim();
+            if (!t) return;
+            kata.push({ x: it.transform[4] - v[0], y: tinggi - it.transform[5], teks: t });
+            teksSemua += t + ' ';
+          });
+          halaman.push({ kata: kata });
+        }
+        baris = susunBarisProdukPDF(pdfKeBaris(halaman));
+        periode = tebakPeriode(teksSemua);
+      } else {
+        throw new Error('Format file belum didukung. Pakai Excel, CSV, atau PDF.');
+      }
+    } catch (e) {
+      toast(e.message || 'Gagal membaca file');
+      return;
+    }
+    if (!baris.length) { toast('Tidak ada baris produk yang terbaca'); return; }
+
+    /* gabung nama yang sama */
+    var gab = {};
+    baris.forEach(function (b) {
+      var k = normProduk(b.nama);
+      if (!gab[k]) gab[k] = { nama: b.nama, sku: b.sku, qty: 0 };
+      gab[k].qty += b.qty;
+    });
+    var hasil = Object.keys(gab).map(function (k) {
+      var g = gab[k], c = cariMenu(g.nama, g.sku);
+      var menu = c.menu;
+      var tanpaResep = menu ? resepOf(menu.id).length === 0 : false;
+      return {
+        nama: g.nama, sku: g.sku, qty: g.qty, menu_id: menu ? menu.id : '',
+        cara: c.cara, tanpaResep: tanpaResep
+      };
+    }).sort(function (a, b) { return b.qty - a.qty; });
+
+    IMP = {
+      nama_file: file.name, periode: periode || today(), tanggal: periode || today(),
+      baris: baris.length, hasil: hasil
+    };
+    state.tab = 'impor';
+    render();
+  }
+
+  function viewImpor() {
+    if (!IMP) return '<div class="empty">Belum ada file.</div>';
+    var cocok = IMP.hasil.filter(function (x) { return x.menu_id && !x.tanpaResep; });
+    var tanpaResep = IMP.hasil.filter(function (x) { return x.menu_id && x.tanpaResep; });
+    var tidak = IMP.hasil.filter(function (x) { return !x.menu_id; });
+    var totalItem = cocok.reduce(function (s, x) { return s + x.qty; }, 0);
+    var html = '<button class="chip" id="imp-back" style="margin-bottom:12px">← Kembali</button>' +
+      '<div class="card"><div class="tiny muted">File</div><div style="font-weight:800;font-size:15px;word-break:break-all">' + esc(IMP.nama_file) + '</div>' +
+      '<div class="row" style="margin-top:10px;gap:16px"><div><div class="tiny muted">Periode</div><b>' + esc(IMP.periode) + '</b></div>' +
+      '<div><div class="tiny muted">Baris terbaca</div><b>' + IMP.baris + '</b></div>' +
+      '<div><div class="tiny muted">Item siap</div><b>' + nf(totalItem) + '</b></div></div>' +
+      '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
+      '<span class="badge aman">' + cocok.length + ' siap</span>' +
+      (tanpaResep.length ? '<span class="badge menipis">' + tanpaResep.length + ' belum ada resep</span>' : '') +
+      (tidak.length ? '<span class="badge habis">' + tidak.length + ' tidak dikenali</span>' : '') +
+      '</div>' +
+      '<div class="field"><label>Tanggal transaksi</label><input id="imp-tgl" type="date" value="' + esc(IMP.tanggal) + '"></div></div>';
+
+    html += '<div class="sect-title">Cocok &amp; punya resep (' + cocok.length + ')</div>';
+    html += cocok.length ? '<div class="list">' + cocok.map(function (x) {
+      var m = menuById(x.menu_id);
+      return '<div class="item"><div class="grow"><div class="nm">' + esc(m.nama) + '</div>' +
+        '<div class="meta">' + (x.cara === 'mirip' ? 'mirip nama Majoo: ' + esc(x.nama) : esc(x.nama)) + '</div></div>' +
+        '<div class="right num" style="font-weight:800">' + nf(x.qty) + '</div></div>';
+    }).join('') + '</div>' : '<div class="card"><div class="small muted">Tidak ada yang cocok.</div></div>';
+
+    if (tanpaResep.length) {
+      html += '<div class="sect-title">Cocok tapi belum punya resep (' + tanpaResep.length + ')</div>' +
+        '<div class="list">' + tanpaResep.map(function (x) {
+          var m = menuById(x.menu_id);
+          return '<div class="item"><div class="grow"><div class="nm">' + esc(m.nama) + '</div>' +
+            '<div class="meta">stok tidak dipotong</div></div>' +
+            '<div class="right num" style="font-weight:800">' + nf(x.qty) + '</div></div>';
+        }).join('') + '</div>';
+    }
+    if (tidak.length) {
+      var opts = state.data.menu.map(function (m) { return '<option value="' + m.id + '">' + esc(m.nama) + '</option>'; }).join('');
+      html += '<div class="sect-title">Tidak dikenali (' + tidak.length + ')</div>' +
+        '<div class="list">' + tidak.map(function (x, i) {
+          return '<div class="item" style="display:block"><div class="row"><div class="grow"><div class="nm">' + esc(x.nama) + '</div>' +
+            '<div class="meta">' + (x.sku ? 'SKU ' + esc(x.sku) + ' · ' : '') + 'qty ' + nf(x.qty) + '</div></div></div>' +
+            '<select data-map-impor="' + esc(x.nama) + '" style="margin-top:8px;width:100%;padding:11px;border-radius:14px;border:1.5px solid var(--line);background:#fff">' +
+            '<option value="">— pilih menu (opsional) —</option>' + opts + '</select></div>';
+        }).join('') + '</div>';
+    }
+    html += '<div style="height:14px"></div>' +
+      '<button class="btn btn-primary" id="imp-terapkan"' + (cocok.length ? '' : ' disabled') + '>Terapkan ke stok (' + nf(totalItem) + ' item)</button>' +
+      '<div class="small muted" style="text-align:center;margin-top:10px">Stok baru berubah setelah tombol ini ditekan.</div>';
+    return html;
+  }
+
+  function terapkanImpor() {
+    if (!IMP) return;
+    var pilih = {};
+    $$('[data-map-impor]').forEach(function (s) { if (s.value) pilih[s.dataset.mapImpor] = s.value; });
+    var items = [];
+    IMP.hasil.forEach(function (x) {
+      var mid = x.menu_id || pilih[x.nama];
+      if (!mid) return;
+      if (!x.menu_id && resepOf(mid).length === 0) return;
+      if (x.menu_id && x.tanpaResep) return;
+      items.push({ menu_id: mid, qty: x.qty });
+    });
+    if (!items.length) return toast('Belum ada item yang bisa diterapkan');
+    var tgl = ($('#imp-tgl') && $('#imp-tgl').value) || IMP.tanggal;
+    var lama = state.data.transaksi.filter(function (t) { return t.sumber === 'impor' && t.periode === tgl; });
+    var tulis = function () {
+      if (lama.length) {
+        state.data.transaksi = state.data.transaksi.filter(function (t) { return !(t.sumber === 'impor' && t.periode === tgl); });
+      }
+      state.data.transaksi.push({
+        id: uid(), waktu: new Date(tgl + 'T12:00:00').toISOString(), items: items,
+        sumber: 'impor', periode: tgl, label: 'Impor Majoo ' + tgl, file: IMP.nama_file
+      });
+      save(); IMP = null; state.tab = 'laporan'; render();
+      toast('Impor diterapkan · ' + items.reduce(function (s, i) { return s + i.qty; }, 0) + ' item');
+    };
+    if (lama.length) {
+      openSheet('<h3>Periode ini sudah pernah diimpor</h3>' +
+        '<div class="small muted">Sudah ada ' + lama.length + ' transaksi impor untuk tanggal ' + esc(tgl) + '. Kalau diterapkan lagi, data lama untuk tanggal itu diganti, bukan ditambah.</div>' +
+        '<button class="btn btn-primary" id="imp-ganti" style="margin-top:16px">Ganti data lama</button>' +
+        '<button class="btn btn-ghost" id="imp-batal2" style="margin-top:10px">Batal</button>');
+      $('#imp-ganti').onclick = function () { closeSheet(); tulis(); };
+      $('#imp-batal2').onclick = closeSheet;
+      return;
+    }
+    tulis();
+  }
+
   /* ---------- actions ---------- */
   function simpanJual() {
     var items = Object.keys(state.cart).filter(function (id) { return state.cart[id] > 0; })
@@ -372,6 +735,16 @@
         state.data.transaksi = state.data.transaksi.filter(function (x) { return x.id !== t.dataset.hapus; });
         save(); render(); toast('Transaksi dihapus, stok kembali');
       }
+    });
+    $('#view').addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'file-impor' && t.files && t.files[0]) { bacaFileImpor(t.files[0]); t.value = ''; }
+      if (t.id === 'imp-tgl') { IMP.tanggal = t.value; }
+    });
+    $('#view').addEventListener('click', function (e) {
+      if (e.target.closest('#btn-impor')) { $('#file-impor').click(); return; }
+      if (e.target.closest('#imp-back')) { IMP = null; state.tab = 'laporan'; render(); return; }
+      if (e.target.closest('#imp-terapkan')) { terapkanImpor(); return; }
     });
     $('#cart-save').onclick = simpanJual;
     $('#cart-clear').onclick = function () { state.cart = {}; render(); toast('Keranjang dikosongkan'); };
